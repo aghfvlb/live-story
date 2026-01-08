@@ -1,0 +1,210 @@
+// app.js
+
+document.addEventListener("DOMContentLoaded", () => {
+  if (!window.appData) {
+    console.error("appData is not defined. Make sure data.js is loaded.");
+    return;
+  }
+
+  const { startDate, userName, content } = window.appData;
+  const startDateObj = new Date(startDate);
+
+  // Элементы
+  const userNameEl = document.getElementById("user-name");
+  const dashboardScreen = document.getElementById("dashboard-screen");
+  const reasonsScreen = document.getElementById("reasons-screen");
+  const openReasonsBtn = document.getElementById("open-reasons");
+  const backBtn = document.getElementById("back-to-dashboard");
+  const reasonsListEl = document.getElementById("reasons-list");
+  const timerDaysEl = document.getElementById("timer-days");
+  const timerHoursEl = document.getElementById("timer-hours");
+  const fab = document.getElementById("fab-heart");
+
+  // Имя в шапке
+  if (userName && userNameEl) {
+    userNameEl.textContent = userName;
+  }
+
+  let lastTimer = { days: null, hours: null };
+  let reasonsObserver;
+
+  function getCurrentMonthKey() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    return `${y}-${m}`;
+  }
+
+  function getReasonsForCurrentMonth() {
+    const key = getCurrentMonthKey();
+    if (content && content[key] && Array.isArray(content[key])) {
+      return content[key];
+    }
+    if (content && Array.isArray(content.default)) {
+      return content.default;
+    }
+    return [];
+  }
+
+  function switchScreen(showScreen) {
+    [dashboardScreen, reasonsScreen].forEach((section) => {
+      if (!section) return;
+      if (section === showScreen) {
+        section.classList.add("screen-active");
+      } else {
+        section.classList.remove("screen-active");
+      }
+    });
+  }
+
+  function updateTimer() {
+    const now = new Date();
+    const diffMs = now - startDateObj;
+    if (diffMs < 0) return;
+
+    const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+    const days = Math.floor(totalHours / 24);
+    const hours = totalHours % 24;
+
+    if (timerDaysEl && days !== lastTimer.days) {
+      timerDaysEl.textContent = days;
+      timerDaysEl.classList.remove("flip");
+      void timerDaysEl.offsetWidth; // перезапуск анимации
+      timerDaysEl.classList.add("flip");
+      lastTimer.days = days;
+    }
+
+    if (timerHoursEl && hours !== lastTimer.hours) {
+      timerHoursEl.textContent = hours;
+      timerHoursEl.classList.remove("flip");
+      void timerHoursEl.offsetWidth;
+      timerHoursEl.classList.add("flip");
+      lastTimer.hours = hours;
+    }
+  }
+
+  function renderReasons() {
+    if (!reasonsListEl) return;
+    reasonsListEl.innerHTML = "";
+
+    const reasons = getReasonsForCurrentMonth();
+
+    reasons.forEach((text, index) => {
+      const card = document.createElement("div");
+      card.className = "reason-card";
+      card.innerHTML = `
+        <div class="reason-number">${index + 1}</div>
+        <div class="reason-text">${text}</div>
+      `;
+      // Небольшая задержка для "лесенки"
+      card.style.transitionDelay = `${index * 40}ms`;
+      reasonsListEl.appendChild(card);
+    });
+
+    initReasonsObserver();
+  }
+
+  function initReasonsObserver() {
+    if (!("IntersectionObserver" in window)) {
+      // Если нет поддержки — просто сразу показываем все
+      document.querySelectorAll(".reason-card").forEach((el) => {
+        el.classList.add("visible");
+      });
+      return;
+    }
+
+    if (reasonsObserver) {
+      reasonsObserver.disconnect();
+    }
+
+    reasonsObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            reasonsObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.2
+      }
+    );
+
+    document.querySelectorAll(".reason-card").forEach((el) => {
+      reasonsObserver.observe(el);
+    });
+  }
+
+  // Сердечки
+
+  function createHeart(x, y) {
+    const container =
+      document.getElementById("hearts-container") || document.body;
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.textContent = "❤️";
+
+    const size = 18 + Math.random() * 10;
+    heart.style.fontSize = `${size}px`;
+
+    if (typeof x === "number") {
+      heart.style.left = `${x - size / 2}px`;
+    } else {
+      heart.style.left = `${10 + Math.random() * 80}vw`;
+    }
+
+    if (typeof y === "number") {
+      heart.style.top = `${y - size / 2}px`;
+    } else {
+      heart.style.bottom = "60px";
+    }
+
+    container.appendChild(heart);
+
+    heart.addEventListener("animationend", () => {
+      heart.remove();
+    });
+  }
+
+  function burstHearts() {
+    for (let i = 0; i < 10; i++) {
+      setTimeout(() => createHeart(), i * 80);
+    }
+  }
+
+  // Слушатели
+
+  if (openReasonsBtn) {
+    openReasonsBtn.addEventListener("click", () => {
+      renderReasons();
+      switchScreen(reasonsScreen);
+    });
+  }
+
+  if (backBtn) {
+    backBtn.addEventListener("click", () => {
+      switchScreen(dashboardScreen);
+    });
+  }
+
+  if (fab) {
+    fab.addEventListener("click", () => {
+      burstHearts();
+    });
+  }
+
+  // Старт таймера
+  updateTimer();
+  // Обновлять раз в минуту (хватает для дней/часов)
+  setInterval(updateTimer, 60 * 1000);
+
+  // Регистрация service worker для PWA
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("sw.js")
+        .catch((err) => console.warn("SW registration failed", err));
+    });
+  }
+});

@@ -1,0 +1,309 @@
+/* style.css */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #333;
+  background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+  display: flex;
+  justify-content: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  padding: 16px 16px 80px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.app-header h1 {
+  margin: 8px 0;
+  font-family: "Marck Script", cursive;
+  font-size: 1.8rem;
+}
+
+/* Таймер */
+
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timer-label {
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+
+.timer-values {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.timer-unit {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 8px 12px;
+  min-width: 80px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.timer-number {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  transform-origin: bottom;
+}
+
+.timer-caption {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* Анимация "перелистывания" цифр */
+
+.timer-number.flip {
+  animation: flipNumber 0.6s ease;
+}
+
+@keyframes flipNumber {
+  0% {
+    transform: rotateX(-90deg);
+    opacity: 0;
+  }
+  100% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+/* Экраны */
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.screen {
+  display: none;
+  height: 100%;
+  overflow-y: auto;
+  padding-top: 8px;
+}
+
+.screen-active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Главная карточка */
+
+.main-card {
+  margin-top: 32px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px 18px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.main-card-text {
+  margin: 0 0 16px;
+  font-size: 1rem;
+}
+
+/* Кнопки */
+
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease,
+    background-color 0.2s ease;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+
+.primary-btn {
+  width: 100%;
+  background: #ff6b6b;
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(255, 107, 107, 0.5);
+}
+
+.primary-btn:hover {
+  background: #ff7f7f;
+}
+
+.back-btn {
+  background: transparent;
+  color: #ff6b6b;
+  padding-left: 0;
+  margin-bottom: 8px;
+}
+
+/* Список причин */
+
+.screen-title {
+  font-size: 1.2rem;
+  margin: 4px 0 12px;
+  text-align: center;
+  font-family: "Marck Script", cursive;
+}
+
+.reasons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 16px;
+}
+
+.reason-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #fff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reason-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reason-number {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ff6b6b;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.reason-text {
+  font-size: 0.95rem;
+}
+
+/* Плавающая кнопка с сердцем */
+
+.fab-heart {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: #ff6b6b;
+  color: #fff;
+  font-size: 1.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px rgba(255, 107, 107, 0.7);
+  cursor: pointer;
+  z-index: 20;
+  transition: transform 0.12s ease, box-shadow 0.12s ease,
+    background-color 0.2s ease;
+}
+
+.fab-heart:hover {
+  background: #ff7f7f;
+}
+
+.fab-heart:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow: 0 4px 10px rgba(255, 107, 107, 0.5);
+}
+
+/* Сердечки */
+
+#hearts-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.heart {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+  will-change: transform, opacity;
+  animation: floatUp 1.8s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(0) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-160px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+/* На более широких экранах немного поднимаем и скругляем приложение */
+
+@media (min-width: 600px) {
+  .app {
+    margin: 24px 0;
+    border-radius: 24px;
+  }
+}

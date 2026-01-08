@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Для Любимой</title>
+
+  <meta name="theme-color" content="#ffdde1" />
+
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Шрифты: рукописный + округлый гротеск -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@300;400;600;700&display=swap&subset=cyrillic"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <h1>Привет, <span id="user-name">Любимая</span> ❤️</h1>
+
+      <div class="timer">
+        <span class="timer-label">Мы вместе:</span>
+        <div class="timer-values">
+          <div class="timer-unit">
+            <span id="timer-days" class="timer-number">0</span>
+            <span class="timer-caption">дней</span>
+          </div>
+          <div class="timer-unit">
+            <span id="timer-hours" class="timer-number">0</span>
+            <span class="timer-caption">часов</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Главный экран -->
+      <section id="dashboard-screen" class="screen screen-active">
+        <div class="card main-card">
+          <p class="main-card-text">
+            Хочешь узнать, почему я люблю тебя в этом месяце?
+          </p>
+          <button id="open-reasons" class="btn primary-btn">
+            Причины этого месяца
+          </button>
+        </div>
+      </section>
+
+      <!-- Экран списка причин -->
+      <section id="reasons-screen" class="screen">
+        <button id="back-to-dashboard" class="btn back-btn">← Назад</button>
+        <h2 class="screen-title">100 причин, почему я люблю тебя</h2>
+        <div id="reasons-list" class="reasons-list"></div>
+      </section>
+    </main>
+
+    <!-- Плавающая кнопка с сердечком -->
+    <button id="fab-heart" class="fab-heart" aria-label="Послать сердечки">
+      ❤️
+    </button>
+  </div>
+
+  <!-- Контейнер для анимации сердечек -->
+  <div id="hearts-container"></div>
+
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
